@@ -151,9 +151,9 @@ public class MainActivity extends AppCompatActivity {
         return null;
     }
 
-    //El rol de administrador llegará con el contrato del backend (G3); no se guarda ni se simula localmente
+    //El rol se guarda en la sesión con la respuesta del login; la API valida el rol en cada petición
     private boolean esAdministrador() {
-        return false;
+        return sessionManager.esAdministrador();
     }
 
     //Método para mostrar u ocultar las opciones de administrador según el rol
@@ -195,5 +195,3 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 }
-
-//Prueba de Git//
