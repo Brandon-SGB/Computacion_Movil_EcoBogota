@@ -5,8 +5,6 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.graphics.Matrix;
-import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -32,7 +30,6 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
-import java.io.IOException;
 import java.util.Map;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
@@ -295,32 +292,13 @@ public class NuevoReporteFragment extends Fragment {
                 ivFotoReporte.setVisibility(View.GONE);
                 return;
             }
-            ivFotoReporte.setImageBitmap(rotarSegunExif(foto, ruta));
+            ivFotoReporte.setImageBitmap(FotoReporte.rotarSegunExif(foto, ruta));
             ivFotoReporte.setVisibility(View.VISIBLE);
             btnQuitarFoto.setVisibility(View.VISIBLE);
         } catch (Exception e) {
             Log.i("camara", "error al mostrar la foto " + e.getMessage());
             ivFotoReporte.setVisibility(View.GONE);
         }
-    }
-
-    //La cámara guarda la orientación en los datos EXIF; se aplica para mostrar la miniatura derecha
-    private Bitmap rotarSegunExif(Bitmap foto, String ruta) throws IOException {
-        int orientacion = new ExifInterface(ruta).getAttributeInt(
-                ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL);
-        int grados;
-        if (orientacion == ExifInterface.ORIENTATION_ROTATE_90) {
-            grados = 90;
-        } else if (orientacion == ExifInterface.ORIENTATION_ROTATE_180) {
-            grados = 180;
-        } else if (orientacion == ExifInterface.ORIENTATION_ROTATE_270) {
-            grados = 270;
-        } else {
-            return foto;
-        }
-        Matrix matriz = new Matrix();
-        matriz.postRotate(grados);
-        return Bitmap.createBitmap(foto, 0, 0, foto.getWidth(), foto.getHeight(), matriz, true);
     }
 
     //Método para mostrar el resultado de la lectura del GPS en el formulario
