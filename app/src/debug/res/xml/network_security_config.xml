@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Solo para la compilación debug: el backend local (teléfono en la misma Wi-Fi, adb reverse o
+     emulador) se sirve por HTTP sin TLS. La compilación release no incluye este archivo y conserva
+     el comportamiento por defecto de Android, que bloquea el tráfico sin cifrar. -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools">
+    <base-config
+        cleartextTrafficPermitted="true"
+        tools:ignore="InsecureBaseConfiguration" />
+</network-security-config>

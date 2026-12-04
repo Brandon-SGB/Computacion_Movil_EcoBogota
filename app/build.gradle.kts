@@ -1,6 +1,16 @@
+import java.io.StringReader
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
+
+//URL del backend leída de local.properties (no versionado); vacía si no está definida
+val apiBaseUrl: String = providers
+    .fileContents(rootProject.layout.projectDirectory.file("local.properties"))
+    .asText
+    .map { texto -> Properties().apply { load(StringReader(texto)) }.getProperty("API_BASE_URL", "").trim() }
+    .getOrElse("")
 
 android {
     namespace = "co.edu.uniminuto.Movil_EcoBogota"
@@ -16,6 +26,12 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
