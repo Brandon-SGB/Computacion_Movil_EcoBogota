@@ -62,6 +62,14 @@
             android:layout_marginTop="8dp"
             android:text="@string/btn_volver_inicio" />
 
+        <Button
+            android:id="@+id/btnIrRegistro"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/enlace_crear_cuenta" />
+
         <ProgressBar
             android:id="@+id/pbLogin"
             android:contentDescription="@string/descripcion_cargando"

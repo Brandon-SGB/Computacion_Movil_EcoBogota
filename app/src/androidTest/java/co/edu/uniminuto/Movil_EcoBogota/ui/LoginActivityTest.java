@@ -15,6 +15,7 @@ import static androidx.test.espresso.Espresso.closeSoftKeyboard;
 import static androidx.test.espresso.Espresso.onView;
 import static androidx.test.espresso.action.ViewActions.click;
 import static androidx.test.espresso.action.ViewActions.replaceText;
+import static androidx.test.espresso.action.ViewActions.scrollTo;
 import static androidx.test.espresso.assertion.ViewAssertions.matches;
 import static androidx.test.espresso.matcher.ViewMatchers.hasErrorText;
 import static androidx.test.espresso.matcher.ViewMatchers.isDisplayed;
@@ -43,6 +44,16 @@ public class LoginActivityTest {
             closeSoftKeyboard();
             onView(withId(R.id.btnIngresar)).perform(click());
             onView(withId(R.id.etCorreo)).check(matches(hasErrorText(context.getString(R.string.error_correo_invalido))));
+        }
+    }
+
+    //Enlace Crear cuenta: abre la pantalla de registro (HU-01)
+    @Test
+    public void crearCuenta_abrePantallaDeRegistro() {
+        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
+            onView(withId(R.id.btnIrRegistro)).perform(scrollTo(), click());
+            onView(withId(R.id.tvTituloRegistro)).check(matches(isDisplayed()));
+            onView(withId(R.id.etNombres)).check(matches(isDisplayed()));
         }
     }
 

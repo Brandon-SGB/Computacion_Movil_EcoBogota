@@ -14,6 +14,22 @@
     <string name="error_correo_invalido">El correo no tiene un formato válido</string>
     <string name="error_contrasena_obligatoria">La contraseña es obligatoria</string>
     <string name="login_pendiente_backend">El inicio de sesión estará disponible cuando se configure el servicio del backend</string>
+    <string name="enlace_crear_cuenta">¿No tienes cuenta? Crear cuenta</string>
+
+    <!-- Registro de ciudadanos (HU-01) -->
+    <string name="titulo_registro">Crear cuenta</string>
+    <string name="hint_nombres">Nombres</string>
+    <string name="hint_apellidos">Apellidos</string>
+    <string name="hint_contrasena_nueva">Contraseña (mínimo 8 caracteres)</string>
+    <string name="hint_confirmar_contrasena">Confirmar contraseña</string>
+    <string name="btn_crear_cuenta">Crear cuenta</string>
+    <string name="enlace_ya_tengo_cuenta">Ya tengo cuenta: iniciar sesión</string>
+    <string name="error_nombres_obligatorios">Los nombres son obligatorios</string>
+    <string name="error_apellidos_obligatorios">Los apellidos son obligatorios</string>
+    <string name="error_contrasena_minima">La contraseña debe tener al menos 8 caracteres</string>
+    <string name="error_confirmacion_obligatoria">Confirma la contraseña</string>
+    <string name="error_confirmacion_diferente">Las contraseñas no coinciden</string>
+    <string name="registro_pendiente_backend">El registro estará disponible cuando se configure el servicio del backend</string>
 
     <!-- Navegación inferior -->
     <string name="menu_reportes">Reportes</string>
