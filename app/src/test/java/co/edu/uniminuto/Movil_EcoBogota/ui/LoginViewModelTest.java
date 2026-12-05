@@ -7,6 +7,8 @@ import java.util.function.Predicate;
 import co.edu.uniminuto.Movil_EcoBogota.R;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 //Pruebas locales de las validaciones del inicio de sesión (HU-02, A8)
 public class LoginViewModelTest {
@@ -45,6 +47,14 @@ public class LoginViewModelTest {
     @Test
     public void mensajeIngreso_segunConexion() {
         assertEquals(R.string.conexion_no_disponible, LoginViewModel.obtenerMensajeIngreso(false));
-        assertEquals(R.string.login_pendiente_backend, LoginViewModel.obtenerMensajeIngreso(true));
+        assertEquals(FormularioViewModel.VALIDO, LoginViewModel.obtenerMensajeIngreso(true));
+    }
+
+    //Un 401 en el login son credenciales incorrectas; otros códigos no
+    @Test
+    public void respuesta401_esCredencialIncorrecta() {
+        assertTrue(LoginViewModel.esCredencialIncorrecta(401));
+        assertFalse(LoginViewModel.esCredencialIncorrecta(403));
+        assertFalse(LoginViewModel.esCredencialIncorrecta(500));
     }
 }

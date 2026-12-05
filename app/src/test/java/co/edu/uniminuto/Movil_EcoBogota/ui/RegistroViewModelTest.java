@@ -68,6 +68,16 @@ public class RegistroViewModelTest {
     @Test
     public void mensajeRegistro_segunConexion() {
         assertEquals(R.string.conexion_no_disponible, RegistroViewModel.obtenerMensajeRegistro(false));
-        assertEquals(R.string.registro_pendiente_backend, RegistroViewModel.obtenerMensajeRegistro(true));
+        assertEquals(FormularioViewModel.VALIDO, RegistroViewModel.obtenerMensajeRegistro(true));
+    }
+
+    //409 correo duplicado; sin el endpoint público de registro en el backend se informa que no está habilitado
+    @Test
+    public void erroresDelRegistro_tienenSuMensaje() {
+        assertEquals(R.string.error_correo_registrado, RegistroViewModel.mensajeErrorRegistro(409));
+        assertEquals(R.string.error_registro_no_habilitado, RegistroViewModel.mensajeErrorRegistro(401));
+        assertEquals(R.string.error_registro_no_habilitado, RegistroViewModel.mensajeErrorRegistro(403));
+        assertEquals(R.string.error_registro_no_habilitado, RegistroViewModel.mensajeErrorRegistro(404));
+        assertEquals(0, RegistroViewModel.mensajeErrorRegistro(500));
     }
 }

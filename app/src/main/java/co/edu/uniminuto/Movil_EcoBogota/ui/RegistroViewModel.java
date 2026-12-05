@@ -9,8 +9,9 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.repository.AuthRepository;
 
-//ViewModel del registro de ciudadanos (HU-01); la contraseña no se guarda ni se registra en Log
+//ViewModel del registro de ciudadanos (HU-01) contra POST /auth/registro; la contraseña no se guarda ni se registra en Log
 public class RegistroViewModel extends AndroidViewModel {
 
     //Longitud mínima de la contraseña
@@ -25,8 +26,18 @@ public class RegistroViewModel extends AndroidViewModel {
     private final MutableLiveData<String> errorContrasena = new MutableLiveData<>();
     private final MutableLiveData<String> errorConfirmacion = new MutableLiveData<>();
 
+    //Correo registrado: la pantalla vuelve al login con el correo precargado
+    private final MutableLiveData<String> correoRegistrado = new MutableLiveData<>();
+
+    private final AuthRepository repositorio;
+
     public RegistroViewModel(@NonNull Application application) {
         super(application);
+        repositorio = new AuthRepository(application);
+    }
+
+    public LiveData<String> getCorreoRegistrado() {
+        return correoRegistrado;
     }
 
     public LiveData<EstadoUi> getEstado() {
@@ -77,8 +88,43 @@ public class RegistroViewModel extends AndroidViewModel {
                 return;
             }
         }
+        int validacionConexion = obtenerMensajeRegistro(ConexionRed.hayConexion(getApplication()));
+        if (validacionConexion != FormularioViewModel.VALIDO) {
+            mostrarError(validacionConexion);
+            return;
+        }
         estado.setValue(EstadoUi.CARGANDO);
-        mostrarError(obtenerMensajeRegistro(ConexionRed.hayConexion(getApplication())));
+        repositorio.registrar(nombres, apellidos, correo, contrasena, resultado -> {
+            if (resultado.esExito()) {
+                mensaje.setValue(getApplication().getString(R.string.registro_exitoso));
+                estado.setValue(EstadoUi.EXITO);
+                correoRegistrado.setValue(correo.trim());
+            } else {
+                int id = mensajeErrorRegistro(resultado.getCodigoHttp());
+                if (id != 0) {
+                    mostrarError(id);
+                } else {
+                    mensaje.setValue(MensajesError.texto(getApplication(), resultado));
+                    estado.setValue(EstadoUi.ERROR);
+                }
+            }
+        });
+    }
+
+    //409: correo ya registrado. 401, 403, 404 o 405: el backend todavía no publica POST /auth/registro (cambio 2).
+    //0: se usa el mensaje general
+    static int mensajeErrorRegistro(int codigoHttp) {
+        switch (codigoHttp) {
+            case 409:
+                return R.string.error_correo_registrado;
+            case 401:
+            case 403:
+            case 404:
+            case 405:
+                return R.string.error_registro_no_habilitado;
+            default:
+                return 0;
+        }
     }
 
     //Los nombres son obligatorios (HU-01)
@@ -119,9 +165,9 @@ public class RegistroViewModel extends AndroidViewModel {
         return FormularioViewModel.VALIDO;
     }
 
-    //Mensaje del registro según la conexión
+    //Sin conexión no se intenta el registro
     static int obtenerMensajeRegistro(boolean conectado) {
-        return conectado ? R.string.registro_pendiente_backend : R.string.conexion_no_disponible;
+        return conectado ? FormularioViewModel.VALIDO : R.string.conexion_no_disponible;
     }
 
     private void mostrarError(int idMensaje) {

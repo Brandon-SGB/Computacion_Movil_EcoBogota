@@ -1,11 +1,13 @@
 package co.edu.uniminuto.Movil_EcoBogota.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -72,6 +74,20 @@ public class RegistroActivity extends AppCompatActivity {
         viewModel.getErrorCorreo().observe(this, etCorreoRegistro::setError);
         viewModel.getErrorContrasena().observe(this, etContrasenaRegistro::setError);
         viewModel.getErrorConfirmacion().observe(this, etConfirmarContrasena::setError);
+        viewModel.getCorreoRegistrado().observe(this, this::volverConCorreo);
+    }
+
+    //Cuenta creada: vuelve al login con el correo precargado
+    private void volverConCorreo(String correo) {
+        if (correo == null) {
+            return;
+        }
+        Toast.makeText(this, R.string.registro_exitoso, Toast.LENGTH_LONG).show();
+        Intent intent = new Intent(this, LoginActivity.class);
+        intent.putExtra(LoginActivity.EXTRA_CORREO, correo);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
     }
 
     //Método para mostrar las vistas según el estado

@@ -11,8 +11,9 @@ import androidx.lifecycle.MutableLiveData;
 import java.util.function.Predicate;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.repository.AuthRepository;
 
-//ViewModel del inicio de sesión (HU-02); la contraseña no se guarda ni se registra en Log (A7)
+//ViewModel del inicio de sesión (HU-02) contra POST /auth/login; la contraseña no se guarda ni se registra en Log (A7)
 public class LoginViewModel extends AndroidViewModel {
 
     //Estado de la pantalla, mensaje y errores de los campos
@@ -21,8 +22,21 @@ public class LoginViewModel extends AndroidViewModel {
     private final MutableLiveData<String> errorCorreo = new MutableLiveData<>();
     private final MutableLiveData<String> errorContrasena = new MutableLiveData<>();
 
+    //Aviso de ingreso correcto: la pantalla abre la principal
+    private final MutableLiveData<Boolean> ingresado = new MutableLiveData<>(false);
+
+    private final AuthRepository repositorio;
+
+    //Código con el que el backend rechaza credenciales incorrectas
+    static final int CODIGO_CREDENCIALES = 401;
+
     public LoginViewModel(@NonNull Application application) {
         super(application);
+        repositorio = new AuthRepository(application);
+    }
+
+    public LiveData<Boolean> getIngresado() {
+        return ingresado;
     }
 
     public LiveData<EstadoUi> getEstado() {
@@ -56,8 +70,28 @@ public class LoginViewModel extends AndroidViewModel {
             mostrarError(validacionContrasena);
             return;
         }
+        int validacionConexion = obtenerMensajeIngreso(ConexionRed.hayConexion(getApplication()));
+        if (validacionConexion != FormularioViewModel.VALIDO) {
+            mostrarError(validacionConexion);
+            return;
+        }
         estado.setValue(EstadoUi.CARGANDO);
-        mostrarError(obtenerMensajeIngreso(ConexionRed.hayConexion(getApplication())));
+        repositorio.ingresar(correo, contrasena, resultado -> {
+            if (resultado.esExito()) {
+                estado.setValue(EstadoUi.EXITO);
+                ingresado.setValue(true);
+            } else if (esCredencialIncorrecta(resultado.getCodigoHttp())) {
+                mostrarError(R.string.error_credenciales);
+            } else {
+                mensaje.setValue(MensajesError.texto(getApplication(), resultado));
+                estado.setValue(EstadoUi.ERROR);
+            }
+        });
+    }
+
+    //Un 401 en el login significa correo o contraseña incorrectos (no sesión expirada)
+    static boolean esCredencialIncorrecta(int codigoHttp) {
+        return codigoHttp == CODIGO_CREDENCIALES;
     }
 
     //El correo es obligatorio y debe tener formato válido (A8)
@@ -79,9 +113,9 @@ public class LoginViewModel extends AndroidViewModel {
         return FormularioViewModel.VALIDO;
     }
 
-    //Mensaje del ingreso según la conexión
+    //Sin conexión no se intenta el ingreso
     static int obtenerMensajeIngreso(boolean conectado) {
-        return conectado ? R.string.login_pendiente_backend : R.string.conexion_no_disponible;
+        return conectado ? FormularioViewModel.VALIDO : R.string.conexion_no_disponible;
     }
 
     private void mostrarError(int idMensaje) {
