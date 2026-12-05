@@ -7,6 +7,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ProgressBar;
@@ -22,12 +23,21 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.ItemCatalogo;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.Solicitud;
+import co.edu.uniminuto.Movil_EcoBogota.data.repository.Mapeo;
+import co.edu.uniminuto.Movil_EcoBogota.ui.adapter.FormatoUi;
 
-//Formulario de nueva solicitud de recolección (HU-11)
+//Formulario de solicitud de recolección (HU-11): nueva con GPS o edición de una solicitud PENDIENTE
 public class NuevaSolicitudFragment extends Fragment {
+
+    //Argumento con el id de la solicitud en modo edición
+    static final String ARG_ID_EDICION = "id_solicitud_edicion";
 
     //Permisos de ubicación
     private static final String[] PERMISOS_UBICACION = {
@@ -44,9 +54,25 @@ public class NuevaSolicitudFragment extends Fragment {
     private ProgressBar pbNuevaSolicitud;
     private TextView tvEstadoNuevaSolicitud;
     private TextView tvUbicacionGps;
+    private TextView tvTituloNuevaSolicitud;
+    private Spinner spUnidad;
+    private EditText etObservaciones;
 
-    //ViewModel de la pantalla
+    //Residuos del Spinner
+    private final List<ItemCatalogo> residuos = new ArrayList<>();
+
+    //ViewModel de la pantalla e id en modo edición (-1 al crear)
     private NuevaSolicitudViewModel viewModel;
+    private long idEdicion = -1;
+
+    //Crea el formulario en modo edición
+    public static NuevaSolicitudFragment paraEditar(long idSolicitud) {
+        NuevaSolicitudFragment fragment = new NuevaSolicitudFragment();
+        Bundle argumentos = new Bundle();
+        argumentos.putLong(ARG_ID_EDICION, idSolicitud);
+        fragment.setArguments(argumentos);
+        return fragment;
+    }
 
     //Solicitud del permiso de ubicación; en un Fragment la respuesta llega por este registro
     private final ActivityResultLauncher<String[]> solicitudPermisoUbicacion =
@@ -67,6 +93,11 @@ public class NuevaSolicitudFragment extends Fragment {
         observarViewModel();
         btnGps.setOnClickListener(this::usarGps);
         btnEnviarSolicitud.setOnClickListener(this::enviarSolicitud);
+        viewModel.cargarResiduos();
+        if (idEdicion > 0) {
+            tvTituloNuevaSolicitud.setText(R.string.titulo_editar_solicitud);
+            viewModel.cargarParaEditar(idEdicion);
+        }
     }
 
     //Método para enlazar los objetos de la vista con la parte lógica
@@ -79,8 +110,18 @@ public class NuevaSolicitudFragment extends Fragment {
         pbNuevaSolicitud = view.findViewById(R.id.pbNuevaSolicitud);
         tvEstadoNuevaSolicitud = view.findViewById(R.id.tvEstadoNuevaSolicitud);
         tvUbicacionGps = view.findViewById(R.id.tvUbicacionGps);
+        tvTituloNuevaSolicitud = view.findViewById(R.id.tvTituloNuevaSolicitud);
+        spUnidad = view.findViewById(R.id.spUnidad);
+        etObservaciones = view.findViewById(R.id.etObservaciones);
         //Los tipos de residuo llegan del backend; mientras tanto la lista queda deshabilitada
         spTipoResiduo.setEnabled(false);
+        ArrayAdapter<String> unidades = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, textosUnidades());
+        unidades.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spUnidad.setAdapter(unidades);
+        if (getArguments() != null) {
+            idEdicion = getArguments().getLong(ARG_ID_EDICION, -1);
+        }
         viewModel = new ViewModelProvider(this).get(NuevaSolicitudViewModel.class);
     }
 
@@ -91,6 +132,74 @@ public class NuevaSolicitudFragment extends Fragment {
         viewModel.getErrorCantidad().observe(getViewLifecycleOwner(), etCantidad::setError);
         viewModel.getErrorDireccion().observe(getViewLifecycleOwner(), etDireccion::setError);
         viewModel.getTextoUbicacionGps().observe(getViewLifecycleOwner(), this::mostrarUbicacionGps);
+        viewModel.getResiduos().observe(getViewLifecycleOwner(), this::mostrarResiduos);
+        viewModel.getErrorResiduo().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+            }
+        });
+        viewModel.getSolicitudEdicion().observe(getViewLifecycleOwner(), this::llenarFormulario);
+        viewModel.getEnviado().observe(getViewLifecycleOwner(), enviado -> {
+            if (Boolean.TRUE.equals(enviado)) {
+                Toast.makeText(requireContext(), tvEstadoNuevaSolicitud.getText(), Toast.LENGTH_LONG).show();
+                getParentFragmentManager().popBackStack();
+            }
+        });
+    }
+
+    //Textos de las unidades para el Spinner ("KG" se muestra como "kg")
+    private List<String> textosUnidades() {
+        List<String> textos = new ArrayList<>();
+        for (String unidad : NuevaSolicitudViewModel.UNIDADES) {
+            textos.add(FormatoUi.textoUnidad(unidad));
+        }
+        return textos;
+    }
+
+    //Llena el Spinner con los residuos del backend
+    private void mostrarResiduos(List<ItemCatalogo> lista) {
+        residuos.clear();
+        residuos.addAll(lista);
+        ArrayAdapter<ItemCatalogo> adaptador = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, new ArrayList<>(residuos));
+        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTipoResiduo.setAdapter(adaptador);
+        spTipoResiduo.setEnabled(!residuos.isEmpty());
+        seleccionarDatosEdicion();
+    }
+
+    //Modo edición: se muestran los datos actuales de la solicitud
+    private void llenarFormulario(Solicitud solicitud) {
+        if (solicitud == null) {
+            return;
+        }
+        if (etCantidad.getText().length() == 0) {
+            etCantidad.setText(FormatoUi.formatearCantidad(solicitud.getCantidad()));
+        }
+        if (etDireccion.getText().length() == 0 && !Mapeo.esUbicacionGps(solicitud.getDireccion())) {
+            etDireccion.setText(solicitud.getDireccion());
+        }
+        if (etObservaciones.getText().length() == 0 && solicitud.getObservaciones() != null) {
+            etObservaciones.setText(solicitud.getObservaciones());
+        }
+        seleccionarDatosEdicion();
+    }
+
+    private void seleccionarDatosEdicion() {
+        Solicitud solicitud = viewModel.getSolicitudEdicion().getValue();
+        if (solicitud == null) {
+            return;
+        }
+        int unidad = NuevaSolicitudViewModel.UNIDADES.indexOf(solicitud.getUnidad());
+        if (unidad >= 0) {
+            spUnidad.setSelection(unidad);
+        }
+        for (int i = 0; i < residuos.size(); i++) {
+            if (solicitud.getResiduoId() != null && residuos.get(i).getId() == solicitud.getResiduoId()) {
+                spTipoResiduo.setSelection(i);
+                return;
+            }
+        }
     }
 
     //Método para mostrar las vistas según el estado
@@ -103,7 +212,12 @@ public class NuevaSolicitudFragment extends Fragment {
 
     //Método del botón Enviar
     private void enviarSolicitud(View view) {
-        viewModel.enviar(etCantidad.getText().toString(), etDireccion.getText().toString());
+        Object residuo = spTipoResiduo.getSelectedItem();
+        int posicionUnidad = spUnidad.getSelectedItemPosition();
+        String unidad = posicionUnidad >= 0 ? NuevaSolicitudViewModel.UNIDADES.get(posicionUnidad) : null;
+        viewModel.enviar(etCantidad.getText().toString(), etDireccion.getText().toString(),
+                etObservaciones.getText().toString(),
+                residuo instanceof ItemCatalogo ? (ItemCatalogo) residuo : null, unidad);
     }
 
     //Método del botón GPS: comprueba el permiso y lo solicita si hace falta

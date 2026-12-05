@@ -18,6 +18,7 @@ import com.google.android.gms.location.Priority;
 import com.google.android.gms.tasks.CancellationTokenSource;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.repository.Resultado;
 
 //Base de los ViewModel de formularios: estado del envío, mensaje y ubicación (GPS o manual)
 public abstract class FormularioViewModel extends AndroidViewModel {
@@ -28,6 +29,7 @@ public abstract class FormularioViewModel extends AndroidViewModel {
     //Estado de la pantalla y mensaje
     private final MutableLiveData<EstadoUi> estado = new MutableLiveData<>();
     private final MutableLiveData<String> mensaje = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> enviado = new MutableLiveData<>(false);
 
     //Ubicación por GPS: texto para el formulario y coordenadas en memoria mientras el formulario está abierto
     private final MutableLiveData<String> textoUbicacionGps = new MutableLiveData<>();
@@ -147,15 +149,46 @@ public abstract class FormularioViewModel extends AndroidViewModel {
         estado.setValue(EstadoUi.ERROR);
     }
 
-    //Método de envío: primero se comprueba la conexión; sin servicio del backend no se envía ni se guarda nada
-    protected void enviarSinServicio(int idMensajeSinConexion) {
+    //Método que inicia un envío: los envíos exigen conexión (no hay cola sin conexión); devuelve false si no se puede
+    protected boolean iniciarEnvio(int idMensajeSinConexion) {
+        int validacion = obtenerMensajeEnvio(ConexionRed.hayConexion(getApplication()), idMensajeSinConexion);
+        if (validacion != VALIDO) {
+            mostrarError(validacion);
+            return false;
+        }
         estado.setValue(EstadoUi.CARGANDO);
-        mostrarError(obtenerMensajeEnvio(ConexionRed.hayConexion(getApplication()), idMensajeSinConexion));
+        return true;
     }
 
-    //Mensaje del envío según la conexión
+    //Método que termina un envío: éxito con su mensaje o error con el mensaje del backend
+    protected void terminarEnvio(Resultado<?> resultado, int idMensajeExito) {
+        if (resultado.esExito()) {
+            mensaje.setValue(getApplication().getString(idMensajeExito));
+            estado.setValue(EstadoUi.EXITO);
+            enviado.setValue(true);
+        } else {
+            mensaje.setValue(MensajesError.texto(getApplication(), resultado));
+            estado.setValue(EstadoUi.ERROR);
+        }
+    }
+
+    //Sin conexión no se envía; con conexión la validación pasa
     static int obtenerMensajeEnvio(boolean conectado, int idMensajeSinConexion) {
-        return conectado ? R.string.envio_pendiente_backend : idMensajeSinConexion;
+        return conectado ? VALIDO : idMensajeSinConexion;
+    }
+
+    //Aviso de envío terminado con éxito: la pantalla vuelve al listado
+    public LiveData<Boolean> getEnviado() {
+        return enviado;
+    }
+
+    //Coordenadas del GPS o null si no se obtuvieron
+    protected Double latitudGps() {
+        return ubicacionGps ? latitud : null;
+    }
+
+    protected Double longitudGps() {
+        return ubicacionGps ? longitud : null;
     }
 
     //La ubicación es válida si llegó por GPS o si se escribió una dirección

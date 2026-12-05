@@ -12,6 +12,7 @@ import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -30,12 +31,20 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.ItemCatalogo;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.Reporte;
+import co.edu.uniminuto.Movil_EcoBogota.data.repository.Mapeo;
 
-//Formulario de nuevo reporte (HU-06)
+//Formulario de reporte (HU-06): nuevo con foto (cámara o galería) y GPS, o edición de un reporte PENDIENTE
 public class NuevoReporteFragment extends Fragment {
+
+    //Argumento con el id del reporte en modo edición
+    static final String ARG_ID_EDICION = "id_reporte_edicion";
 
     //Permisos de ubicación
     private static final String[] PERMISOS_UBICACION = {
@@ -58,8 +67,22 @@ public class NuevoReporteFragment extends Fragment {
     private ImageView ivFotoReporte;
     private Button btnQuitarFoto;
 
-    //ViewModel de la pantalla
+    //Título y tipos de problema del Spinner
+    private TextView tvTituloNuevoReporte;
+    private final List<ItemCatalogo> tipos = new ArrayList<>();
+
+    //ViewModel de la pantalla e id en modo edición (-1 al crear)
     private NuevoReporteViewModel viewModel;
+    private long idEdicion = -1;
+
+    //Crea el formulario en modo edición
+    public static NuevoReporteFragment paraEditar(long idReporte) {
+        NuevoReporteFragment fragment = new NuevoReporteFragment();
+        Bundle argumentos = new Bundle();
+        argumentos.putLong(ARG_ID_EDICION, idReporte);
+        fragment.setArguments(argumentos);
+        return fragment;
+    }
 
     //Solicitud del permiso de ubicación; en un Fragment la respuesta llega por este registro
     private final ActivityResultLauncher<String[]> solicitudPermisoUbicacion =
@@ -106,6 +129,14 @@ public class NuevoReporteFragment extends Fragment {
         btnElegirGaleria.setOnClickListener(this::elegirDeGaleria);
         btnQuitarFoto.setOnClickListener(this::quitarFoto);
         btnAjustesCamara.setOnClickListener(this::abrirAjustes);
+        viewModel.cargarTipos();
+        if (idEdicion > 0) {
+            tvTituloNuevoReporte.setText(R.string.titulo_editar_reporte);
+            //En edición se conservan la foto y las coordenadas guardadas
+            btnTomarFoto.setVisibility(View.GONE);
+            btnElegirGaleria.setVisibility(View.GONE);
+            viewModel.cargarParaEditar(idEdicion);
+        }
     }
 
     //Método para enlazar los objetos de la vista con la parte lógica
@@ -123,8 +154,12 @@ public class NuevoReporteFragment extends Fragment {
         btnAjustesCamara = view.findViewById(R.id.btnAjustesCamara);
         ivFotoReporte = view.findViewById(R.id.ivFotoReporte);
         btnQuitarFoto = view.findViewById(R.id.btnQuitarFoto);
-        //Los tipos de problema llegan del backend; mientras tanto la lista queda deshabilitada
+        tvTituloNuevoReporte = view.findViewById(R.id.tvTituloNuevoReporte);
+        //Los tipos de problema llegan del catálogo; mientras tanto la lista queda deshabilitada
         spTipoProblema.setEnabled(false);
+        if (getArguments() != null) {
+            idEdicion = getArguments().getLong(ARG_ID_EDICION, -1);
+        }
         viewModel = new ViewModelProvider(this).get(NuevoReporteViewModel.class);
     }
 
@@ -136,6 +171,61 @@ public class NuevoReporteFragment extends Fragment {
         viewModel.getErrorDireccion().observe(getViewLifecycleOwner(), etDireccion::setError);
         viewModel.getTextoUbicacionGps().observe(getViewLifecycleOwner(), this::mostrarUbicacionGps);
         viewModel.getRutaFoto().observe(getViewLifecycleOwner(), this::mostrarFoto);
+        viewModel.getTipos().observe(getViewLifecycleOwner(), this::mostrarTipos);
+        viewModel.getErrorTipo().observe(getViewLifecycleOwner(), error -> {
+            if (error != null) {
+                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+            }
+        });
+        viewModel.getReporteEdicion().observe(getViewLifecycleOwner(), this::llenarFormulario);
+        viewModel.getEnviado().observe(getViewLifecycleOwner(), this::alEnviar);
+    }
+
+    //Llena el Spinner con los tipos de problema
+    private void mostrarTipos(List<ItemCatalogo> lista) {
+        tipos.clear();
+        tipos.addAll(lista);
+        ArrayAdapter<ItemCatalogo> adaptador = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, new ArrayList<>(tipos));
+        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTipoProblema.setAdapter(adaptador);
+        spTipoProblema.setEnabled(!tipos.isEmpty());
+        seleccionarTipoEdicion();
+    }
+
+    //Modo edición: se muestran los datos actuales del reporte
+    private void llenarFormulario(Reporte reporte) {
+        if (reporte == null) {
+            return;
+        }
+        if (etDescripcion.getText().length() == 0) {
+            etDescripcion.setText(reporte.getDescripcion());
+        }
+        if (etDireccion.getText().length() == 0 && !Mapeo.esUbicacionGps(reporte.getDireccion())) {
+            etDireccion.setText(reporte.getDireccion());
+        }
+        seleccionarTipoEdicion();
+    }
+
+    private void seleccionarTipoEdicion() {
+        Reporte reporte = viewModel.getReporteEdicion().getValue();
+        if (reporte == null || reporte.getTipoProblemaId() == null) {
+            return;
+        }
+        for (int i = 0; i < tipos.size(); i++) {
+            if (tipos.get(i).getId() == reporte.getTipoProblemaId()) {
+                spTipoProblema.setSelection(i);
+                return;
+            }
+        }
+    }
+
+    //Envío correcto: mensaje y regreso al listado (o al detalle en edición)
+    private void alEnviar(Boolean enviado) {
+        if (Boolean.TRUE.equals(enviado)) {
+            Toast.makeText(requireContext(), tvEstadoNuevoReporte.getText(), Toast.LENGTH_LONG).show();
+            getParentFragmentManager().popBackStack();
+        }
     }
 
     //Método para mostrar las vistas según el estado
@@ -148,7 +238,9 @@ public class NuevoReporteFragment extends Fragment {
 
     //Método del botón Enviar
     private void enviarReporte(View view) {
-        viewModel.enviar(etDescripcion.getText().toString(), etDireccion.getText().toString());
+        Object tipo = spTipoProblema.getSelectedItem();
+        viewModel.enviar(etDescripcion.getText().toString(), etDireccion.getText().toString(),
+                tipo instanceof ItemCatalogo ? (ItemCatalogo) tipo : null);
     }
 
     //Método del botón GPS: comprueba el permiso y lo solicita si hace falta
