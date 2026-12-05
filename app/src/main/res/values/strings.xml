@@ -9,11 +9,9 @@
     <string name="hint_correo">Correo electrónico</string>
     <string name="hint_contrasena">Contraseña</string>
     <string name="btn_ingresar">Ingresar</string>
-    <string name="btn_volver_inicio">Volver al inicio</string>
     <string name="error_correo_obligatorio">El correo es obligatorio</string>
     <string name="error_correo_invalido">El correo no tiene un formato válido</string>
     <string name="error_contrasena_obligatoria">La contraseña es obligatoria</string>
-    <string name="login_pendiente_backend">El inicio de sesión estará disponible cuando se configure el servicio del backend</string>
     <string name="enlace_crear_cuenta">¿No tienes cuenta? Crear cuenta</string>
 
     <!-- Registro de ciudadanos (HU-01) -->
@@ -29,7 +27,6 @@
     <string name="error_contrasena_minima">La contraseña debe tener al menos 8 caracteres</string>
     <string name="error_confirmacion_obligatoria">Confirma la contraseña</string>
     <string name="error_confirmacion_diferente">Las contraseñas no coinciden</string>
-    <string name="registro_pendiente_backend">El registro estará disponible cuando se configure el servicio del backend</string>
 
     <!-- Navegación inferior -->
     <string name="menu_reportes">Reportes</string>
@@ -52,7 +49,6 @@
     <string name="error_foto_muy_grande">La foto supera el tamaño permitido</string>
 
     <!-- Estados de las consultas -->
-    <string name="consulta_pendiente_backend">La consulta estará disponible cuando se configure el servicio del backend</string>
     <string name="btn_reintentar_consulta">Reintentar</string>
     <string name="descripcion_cargando">Cargando</string>
     <string name="descripcion_vista_previa_camara">Vista previa de la cámara</string>
@@ -94,7 +90,6 @@
     <string name="ubicacion_no_obtenida">No fue posible obtener la ubicación por GPS; escribe la dirección</string>
     <string name="permiso_ubicacion_denegado">Permiso de ubicación denegado; escribe la dirección</string>
     <string name="error_ubicacion_obligatoria">Indica la ubicación por GPS o escribe la dirección</string>
-    <string name="envio_pendiente_backend">El envío estará disponible cuando se configure el servicio del backend</string>
 
     <!-- Nueva solicitud (HU-11) -->
     <string name="btn_nueva_solicitud">Nueva solicitud</string>
@@ -126,4 +121,50 @@
     <string name="permiso_camara_permanente">El permiso de cámara está denegado. Puedes habilitarlo en los ajustes de la app o enviar el reporte sin foto.</string>
     <string name="camara_no_disponible">La cámara no está disponible en este momento</string>
     <string name="camara_error_captura">No fue posible tomar la foto; inténtalo de nuevo</string>
+
+    <!-- Conexión con el backend: sesión, registro, caché y errores -->
+    <string name="aviso_login">Ingresa con el correo y la contraseña de tu cuenta</string>
+    <string name="error_credenciales">Correo o contraseña incorrectos</string>
+    <string name="registro_exitoso">Cuenta creada. Ya puedes iniciar sesión</string>
+    <string name="error_correo_registrado">Ese correo ya está registrado</string>
+    <string name="error_registro_no_habilitado">El servidor todavía no tiene habilitado el registro público de ciudadanos</string>
+    <string name="error_sin_conexion_servidor">No fue posible conectar con el servidor y no hay datos guardados</string>
+    <string name="error_servicio_no_disponible">El servicio no está disponible; revisa API_BASE_URL y que el backend esté encendido</string>
+    <string name="aviso_datos_guardados">Sin conexión: mostrando datos guardados</string>
+    <string name="registro_eliminado">Registro eliminado</string>
+    <string name="btn_editar">Editar</string>
+    <string name="btn_eliminar">Eliminar</string>
+    <string name="confirmar_eliminar">¿Seguro que quieres eliminarlo? Esta acción no se puede deshacer.</string>
+    <string name="filtro_todos">Todos</string>
+    <string name="formato_coordenadas">Coordenadas GPS: %1$.5f, %2$.5f</string>
+
+    <!-- Detalle y edición de reportes -->
+    <string name="titulo_detalle_reporte">Detalle del reporte</string>
+    <string name="titulo_editar_reporte">Editar reporte</string>
+    <string name="titulo_eliminar_reporte">Eliminar reporte</string>
+    <string name="sin_foto_reporte">Sin foto de evidencia en este dispositivo</string>
+    <string name="error_tipo_problema_obligatorio">Elige el tipo de problema</string>
+    <string name="reporte_enviado">Reporte enviado</string>
+    <string name="reporte_actualizado">Reporte actualizado</string>
+
+    <!-- Detalle y edición de solicitudes -->
+    <string name="titulo_detalle_solicitud">Detalle de la solicitud</string>
+    <string name="titulo_editar_solicitud">Editar solicitud de recolección</string>
+    <string name="titulo_eliminar_solicitud">Eliminar solicitud</string>
+    <string name="item_observaciones_solicitud">Observaciones</string>
+    <string name="etiqueta_unidad">Unidad</string>
+    <string name="hint_observaciones">Observaciones (opcional)</string>
+    <string name="error_residuo_obligatorio">Elige el tipo de residuo</string>
+    <string name="error_catalogo_residuos">No fue posible cargar los tipos de residuo; revisa la conexión</string>
+    <string name="solicitud_enviada">Solicitud enviada</string>
+    <string name="solicitud_actualizada">Solicitud actualizada</string>
+
+    <!-- Cambio de estado del administrador -->
+    <string name="estado_actualizado">Estado actualizado</string>
+    <string name="error_seleccione_registro">Toca un registro de la lista para cambiar su estado</string>
+    <string name="error_sin_transiciones">Este registro ya está en un estado final</string>
+    <string name="etiqueta_seleccione_reporte">Toca un reporte de la lista para cambiar su estado</string>
+    <string name="etiqueta_estado_reporte_seleccionado">Reporte #%1$d (%2$s): nuevo estado</string>
+    <string name="etiqueta_seleccione_solicitud">Toca una solicitud de la lista para cambiar su estado</string>
+    <string name="etiqueta_estado_solicitud_seleccionada">Solicitud #%1$d (%2$s): nuevo estado</string>
 </resources>
