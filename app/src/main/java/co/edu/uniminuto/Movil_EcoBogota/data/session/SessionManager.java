@@ -2,6 +2,8 @@ package co.edu.uniminuto.Movil_EcoBogota.data.session;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.database.SQLException;
+import android.util.Log;
 
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
@@ -10,6 +12,8 @@ import androidx.security.crypto.MasterKey;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+
+import co.edu.uniminuto.Movil_EcoBogota.data.local.ManagerDB;
 
 //Gestor de la sesión: guarda el token JWT cifrado en el dispositivo (D-05)
 public class SessionManager implements SessionStore {
@@ -29,12 +33,16 @@ public class SessionManager implements SessionStore {
     //Preferencias cifradas donde se guarda el token
     private final SharedPreferences preferencias;
 
+    //Base local cuya caché privada se limpia al invalidar la sesión
+    private final ManagerDB managerDB;
+
     //Aviso para la interfaz cuando la sesión se invalida (P-04)
     private final MutableLiveData<Boolean> sesionInvalidada = new MutableLiveData<>(false);
 
     //Las clases de security-crypto 1.1.0 están marcadas como obsoletas; se mantienen por la decisión R-01/DA-6
     @SuppressWarnings("deprecation")
     private SessionManager(Context context) {
+        managerDB = ManagerDB.getInstance(context);
         try {
             MasterKey masterKey = new MasterKey.Builder(context)
                     .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -120,7 +128,7 @@ public class SessionManager implements SessionStore {
     }
 
     //Sincronizado para que varias respuestas 401 simultáneas produzcan una sola invalidación y un solo aviso;
-    //borra token, rol y nombre, pero solo avisa si había un token
+    //borra token, rol, nombre y la caché privada SQLite, pero solo avisa si había un token
     @Override
     public synchronized boolean invalidarSesion() {
         boolean habiaToken = preferencias.contains(CLAVE_TOKEN);
@@ -129,10 +137,21 @@ public class SessionManager implements SessionStore {
                 .remove(CLAVE_ROL)
                 .remove(CLAVE_NOMBRE)
                 .commit();
+        limpiarCacheLocal();
         if (!habiaToken) {
             return false;
         }
         sesionInvalidada.postValue(true);
         return true;
+    }
+
+    //Los reportes y solicitudes guardados son de la cuenta que cierra sesión: se borran antes de que
+    //otra cuenta pueda ingresar; un fallo de la base no impide cerrar la sesión
+    private void limpiarCacheLocal() {
+        try {
+            managerDB.limpiarCachePrivada();
+        } catch (SQLException e) {
+            Log.i("sesion", "no se pudo limpiar la caché local: " + e.getClass().getSimpleName());
+        }
     }
 }

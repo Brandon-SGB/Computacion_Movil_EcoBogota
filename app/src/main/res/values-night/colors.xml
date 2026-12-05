@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Estado de reportes y solicitudes en las tarjetas (tonos claros para el tema oscuro) -->
+    <color name="estado_pendiente">#FFFFB74D</color>
+    <color name="estado_en_curso">#FF64B5F6</color>
+    <color name="estado_terminado">#FF81C784</color>
+    <color name="estado_rechazado">#FFEF9A9A</color>
+    <color name="estado_otro">#FFBDBDBD</color>
+</resources>

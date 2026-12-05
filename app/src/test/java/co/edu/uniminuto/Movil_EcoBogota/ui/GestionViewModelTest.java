@@ -33,6 +33,16 @@ public class GestionViewModelTest {
         assertEquals(R.string.error_operacion, GestionViewModel.obtenerMensajeError(500));
     }
 
+    //Cada código del contrato tiene su mensaje para el usuario
+    @Test
+    public void codigosDeError_tienenSuMensaje() {
+        assertEquals(R.string.error_validacion, GestionViewModel.obtenerMensajeError(400));
+        assertEquals(R.string.error_sesion_expirada, GestionViewModel.obtenerMensajeError(401));
+        assertEquals(R.string.error_no_encontrado, GestionViewModel.obtenerMensajeError(404));
+        assertEquals(R.string.error_conflicto, GestionViewModel.obtenerMensajeError(409));
+        assertEquals(R.string.error_foto_muy_grande, GestionViewModel.obtenerMensajeError(413));
+    }
+
     //Los listados de administración comprueban la conexión antes de consultar
     @Test
     public void consultaAdministracion_sinConexion_informaSinInternet() {

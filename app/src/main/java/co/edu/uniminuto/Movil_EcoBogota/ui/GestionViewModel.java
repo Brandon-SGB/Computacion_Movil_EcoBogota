@@ -38,6 +38,21 @@ public abstract class GestionViewModel extends ListadoViewModel {
 
     //Mensaje para una respuesta de error del backend; un 403 se informa como falta de permisos
     static int obtenerMensajeError(int codigoHttp) {
-        return codigoHttp == CODIGO_SIN_PERMISOS ? R.string.error_sin_permisos : R.string.error_operacion;
+        switch (codigoHttp) {
+            case 400:
+                return R.string.error_validacion;
+            case 401:
+                return R.string.error_sesion_expirada;
+            case CODIGO_SIN_PERMISOS:
+                return R.string.error_sin_permisos;
+            case 404:
+                return R.string.error_no_encontrado;
+            case 409:
+                return R.string.error_conflicto;
+            case 413:
+                return R.string.error_foto_muy_grande;
+            default:
+                return R.string.error_operacion;
+        }
     }
 }

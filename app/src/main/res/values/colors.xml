@@ -2,4 +2,11 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Estado de reportes y solicitudes en las tarjetas (contraste suficiente sobre fondo claro) -->
+    <color name="estado_pendiente">#FF8A5300</color>
+    <color name="estado_en_curso">#FF1565C0</color>
+    <color name="estado_terminado">#FF2E7D32</color>
+    <color name="estado_rechazado">#FFC62828</color>
+    <color name="estado_otro">#FF616161</color>
 </resources>
