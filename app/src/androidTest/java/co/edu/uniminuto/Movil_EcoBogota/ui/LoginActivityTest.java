@@ -56,13 +56,4 @@ public class LoginActivityTest {
             onView(withId(R.id.etNombres)).check(matches(isDisplayed()));
         }
     }
-
-    //Botón provisional Volver al inicio: abre la pantalla principal con la navegación inferior
-    @Test
-    public void volverAlInicio_abrePantallaPrincipal() {
-        try (ActivityScenario<LoginActivity> ignored = ActivityScenario.launch(LoginActivity.class)) {
-            onView(withId(R.id.btnVolverInicio)).perform(click());
-            onView(withId(R.id.bnvMenu)).check(matches(isDisplayed()));
-        }
-    }
 }
