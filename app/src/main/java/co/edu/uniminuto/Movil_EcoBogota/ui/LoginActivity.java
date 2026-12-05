@@ -26,6 +26,7 @@ public class LoginActivity extends AppCompatActivity {
     private EditText etContrasena;
     private Button btnIngresar;
     private Button btnVolverInicio;
+    private Button btnIrRegistro;
     private ProgressBar pbLogin;
     private TextView tvEstadoLogin;
 
@@ -46,6 +47,12 @@ public class LoginActivity extends AppCompatActivity {
         observarViewModel();
         btnIngresar.setOnClickListener(this::ingresar);
         btnVolverInicio.setOnClickListener(this::volverAlInicio);
+        btnIrRegistro.setOnClickListener(this::irARegistro);
+    }
+
+    //Método del enlace Crear cuenta: abre el registro; al volver se regresa a esta pantalla
+    private void irARegistro(View view) {
+        startActivity(new Intent(this, RegistroActivity.class));
     }
 
     //Provisional hasta la autenticación real con el backend: sin servicio no hay forma de ingresar,
@@ -62,6 +69,7 @@ public class LoginActivity extends AppCompatActivity {
         etContrasena = findViewById(R.id.etContrasena);
         btnIngresar = findViewById(R.id.btnIngresar);
         btnVolverInicio = findViewById(R.id.btnVolverInicio);
+        btnIrRegistro = findViewById(R.id.btnIrRegistro);
         pbLogin = findViewById(R.id.pbLogin);
         tvEstadoLogin = findViewById(R.id.tvEstadoLogin);
         viewModel = new ViewModelProvider(this).get(LoginViewModel.class);

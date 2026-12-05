@@ -23,6 +23,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 //Prueba en el dispositivo: el token se guarda cifrado (A5)
@@ -54,6 +55,31 @@ public class SessionManagerTest {
         } finally {
             //Se deja el almacenamiento sin token
             sesion.invalidarSesion();
+        }
+    }
+
+    //El token, el rol y el nombre se guardan juntos y se borran juntos al invalidar la sesión
+    @Test
+    public void sesionConRol_seGuardaYSeBorraCompleta() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SessionManager sesion = SessionManager.getInstance(context);
+        try {
+            sesion.guardarSesion(VALOR_PRUEBA, SessionManager.ROL_ADMINISTRADOR, "Nombre Prueba");
+            assertEquals(SessionManager.ROL_ADMINISTRADOR, sesion.obtenerRol());
+            assertEquals("Nombre Prueba", sesion.obtenerNombre());
+            assertTrue(sesion.esAdministrador());
+
+            sesion.guardarSesion(VALOR_PRUEBA, "CIUDADANO", "Nombre Prueba");
+            assertFalse(sesion.esAdministrador());
+
+            assertTrue(sesion.invalidarSesion());
+            assertFalse(sesion.hayToken());
+            assertNull(sesion.obtenerRol());
+            assertNull(sesion.obtenerNombre());
+            assertFalse(sesion.esAdministrador());
+        } finally {
+            sesion.invalidarSesion();
+            sesion.limpiarAvisoSesion();
         }
     }
 
