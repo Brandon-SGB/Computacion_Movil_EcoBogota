@@ -12,13 +12,15 @@ public class GestionViewModelTest {
     //Sin conexión la actualización de estado no se envía
     @Test
     public void actualizarEstado_sinConexion_informaSinInternet() {
-        assertEquals(R.string.conexion_no_disponible, GestionViewModel.obtenerMensajeActualizacion(false));
+        assertEquals(R.string.conexion_no_disponible, GestionViewModel.validarCambio(true, "EN_PROCESO", false));
     }
 
-    //Con conexión la actualización espera el servicio del backend
+    //Se necesita un registro seleccionado y un estado de destino
     @Test
-    public void actualizarEstado_conConexion_informaServicioPendiente() {
-        assertEquals(R.string.envio_pendiente_backend, GestionViewModel.obtenerMensajeActualizacion(true));
+    public void actualizarEstado_sinSeleccionOSinEstado_noSeEnvia() {
+        assertEquals(R.string.error_seleccione_registro, GestionViewModel.validarCambio(false, "EN_PROCESO", true));
+        assertEquals(R.string.error_sin_transiciones, GestionViewModel.validarCambio(true, null, true));
+        assertEquals(FormularioViewModel.VALIDO, GestionViewModel.validarCambio(true, "EN_PROCESO", true));
     }
 
     //Un 403 se informa como falta de permisos
@@ -41,11 +43,5 @@ public class GestionViewModelTest {
         assertEquals(R.string.error_no_encontrado, GestionViewModel.obtenerMensajeError(404));
         assertEquals(R.string.error_conflicto, GestionViewModel.obtenerMensajeError(409));
         assertEquals(R.string.error_foto_muy_grande, GestionViewModel.obtenerMensajeError(413));
-    }
-
-    //Los listados de administración comprueban la conexión antes de consultar
-    @Test
-    public void consultaAdministracion_sinConexion_informaSinInternet() {
-        assertEquals(R.string.conexion_no_disponible, ListadoViewModel.obtenerMensajeConsulta(false));
     }
 }

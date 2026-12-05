@@ -1,6 +1,7 @@
 package co.edu.uniminuto.Movil_EcoBogota.ui.adapter;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -35,22 +36,30 @@ public final class FormatoUi {
     public static int colorEstado(String estado) {
         if (TransicionesEstado.PENDIENTE.equals(estado)) {
             return R.color.estado_pendiente;
-        } else if (TransicionesEstado.EN_PROCESO.equals(estado) || TransicionesEstado.PROGRAMADA.equals(estado)) {
+        } else if (TransicionesEstado.EN_PROCESO.equals(estado)) {
             return R.color.estado_en_curso;
-        } else if (TransicionesEstado.RESUELTO.equals(estado) || TransicionesEstado.RECOLECTADA.equals(estado)) {
+        } else if (TransicionesEstado.RESUELTO.equals(estado) || TransicionesEstado.COMPLETADA.equals(estado)) {
             return R.color.estado_terminado;
-        } else if (TransicionesEstado.RECHAZADO.equals(estado) || TransicionesEstado.CANCELADA.equals(estado)) {
+        } else if (TransicionesEstado.CANCELADO.equals(estado)) {
             return R.color.estado_rechazado;
         }
         return R.color.estado_otro;
     }
 
-    //Fecha ISO-8601 del backend como "03/12/2026 10:15" en la zona indicada; si no se reconoce, se deja igual
+    //Fecha del backend (ISO-8601 o milisegundos desde 1970) como "03/12/2026 10:15" en la zona indicada;
+    //si no se reconoce, se deja igual
     public static String formatearFecha(String fechaIso, ZoneId zona) {
         if (fechaIso == null || fechaIso.trim().isEmpty()) {
             return "";
         }
         String texto = fechaIso.trim();
+        if (texto.matches("-?\\d{10,}")) {
+            try {
+                return Instant.ofEpochMilli(Long.parseLong(texto)).atZone(zona).format(FORMATO_FECHA_HORA);
+            } catch (NumberFormatException ignorada) {
+                return texto;
+            }
+        }
         try {
             return OffsetDateTime.parse(texto).atZoneSameInstant(zona).format(FORMATO_FECHA_HORA);
         } catch (DateTimeParseException ignorada) {

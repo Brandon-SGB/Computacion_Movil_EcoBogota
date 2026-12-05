@@ -4,10 +4,13 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,9 +19,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
-import co.edu.uniminuto.Movil_EcoBogota.R;
+import java.util.ArrayList;
+import java.util.List;
 
-//Pantalla de los puntos de reciclaje (HU-09, listado)
+import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.ItemCatalogo;
+import co.edu.uniminuto.Movil_EcoBogota.ui.adapter.PuntoAdapter;
+
+//Pantalla de los puntos de reciclaje (HU-09): listado, filtro por residuo y distancia por GPS
 public class PuntosFragment extends Fragment {
 
     //Vistas
@@ -27,6 +35,10 @@ public class PuntosFragment extends Fragment {
     private TextView tvEstadoPuntos;
     private Button btnReintentarPuntos;
     private Spinner spTipoResiduo;
+
+    //Adaptador del listado y nombres del filtro (la posición 0 es "Todos")
+    private PuntoAdapter adapter;
+    private final List<String> nombresFiltro = new ArrayList<>();
 
     //ViewModel de la pantalla
     private PuntosViewModel viewModel;
@@ -56,17 +68,49 @@ public class PuntosFragment extends Fragment {
         tvEstadoPuntos = view.findViewById(R.id.tvEstadoPuntos);
         btnReintentarPuntos = view.findViewById(R.id.btnReintentarPuntos);
         spTipoResiduo = view.findViewById(R.id.spTipoResiduo);
-        //Los tipos de residuo del filtro llegan del backend; mientras tanto el filtro queda deshabilitado
         spTipoResiduo.setEnabled(false);
-        //El adaptador se agrega cuando exista el contrato del backend
+        adapter = new PuntoAdapter();
         rvPuntos.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvPuntos.setAdapter(adapter);
         viewModel = new ViewModelProvider(this).get(PuntosViewModel.class);
     }
 
-    //Método para observar el estado y el mensaje del ViewModel
+    //Método para observar el estado, los datos y el filtro
     private void observarViewModel() {
         viewModel.getMensaje().observe(getViewLifecycleOwner(), tvEstadoPuntos::setText);
         viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
+        viewModel.getDatos().observe(getViewLifecycleOwner(), adapter::actualizar);
+        viewModel.getResiduos().observe(getViewLifecycleOwner(), this::mostrarFiltro);
+        viewModel.getDesdeCache().observe(getViewLifecycleOwner(), desdeCache -> {
+            if (Boolean.TRUE.equals(desdeCache)) {
+                Toast.makeText(requireContext(), R.string.aviso_datos_guardados, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    //Llena el Spinner con "Todos" y los residuos del backend
+    private void mostrarFiltro(List<ItemCatalogo> residuos) {
+        nombresFiltro.clear();
+        nombresFiltro.add(getString(R.string.filtro_todos));
+        for (ItemCatalogo residuo : residuos) {
+            nombresFiltro.add(residuo.getNombre());
+        }
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_spinner_item, new ArrayList<>(nombresFiltro));
+        adaptador.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spTipoResiduo.setAdapter(adaptador);
+        spTipoResiduo.setEnabled(!residuos.isEmpty());
+        spTipoResiduo.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> padre, View vista, int posicion, long id) {
+                viewModel.filtrar(posicion <= 0 ? null : nombresFiltro.get(posicion));
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> padre) {
+                viewModel.filtrar(null);
+            }
+        });
     }
 
     //Método del botón Reintentar: vuelve a consultar el listado
