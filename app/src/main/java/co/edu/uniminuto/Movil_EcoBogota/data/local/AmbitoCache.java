@@ -22,4 +22,16 @@ public final class AmbitoCache {
         }
         return usuarioId + "|" + rol.trim().toUpperCase(Locale.ROOT) + "|" + vista;
     }
+
+    //Ámbito por cuenta, por ejemplo "ana@correo.co|CIUDADANO|PROPIOS". El login del backend no informa el id
+    //del ciudadano, así que la caché se separa por el correo de la sesión (se borra al cerrar sesión)
+    public static String deCuenta(String correo, String rol, String vista) {
+        if (correo == null || correo.trim().isEmpty()) {
+            throw new IllegalArgumentException("El ámbito necesita el correo de la cuenta");
+        }
+        if (rol == null || rol.trim().isEmpty() || vista == null || vista.trim().isEmpty()) {
+            throw new IllegalArgumentException("El ámbito necesita el rol y la vista");
+        }
+        return correo.trim().toLowerCase(Locale.ROOT) + "|" + rol.trim().toUpperCase(Locale.ROOT) + "|" + vista;
+    }
 }

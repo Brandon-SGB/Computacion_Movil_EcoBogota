@@ -5,21 +5,23 @@ import java.util.Collections;
 import java.util.List;
 
 //Estados de reportes y solicitudes y cambios permitidos desde cada uno (HU-07, HU-08, HU-12, HU-13).
-//Valores del contrato propuesto; el backend valida las mismas transiciones y responde 409 si no se permite.
+//Valores del backend: ReporteService acepta PENDIENTE, EN_PROCESO, RESUELTO y CANCELADO;
+//SolicitudesRecoleccionService acepta PENDIENTE, EN_PROCESO, COMPLETADA y CANCELADO.
+//El backend solo valida que el estado exista; el orden de los cambios lo controla la app.
 public final class TransicionesEstado {
 
     //Estado en el que el ciudadano todavía puede editar o eliminar
     public static final String PENDIENTE = "PENDIENTE";
 
-    //Reportes
+    //Comunes a reportes y solicitudes
     public static final String EN_PROCESO = "EN_PROCESO";
+    public static final String CANCELADO = "CANCELADO";
+
+    //Reportes
     public static final String RESUELTO = "RESUELTO";
-    public static final String RECHAZADO = "RECHAZADO";
 
     //Solicitudes
-    public static final String PROGRAMADA = "PROGRAMADA";
-    public static final String RECOLECTADA = "RECOLECTADA";
-    public static final String CANCELADA = "CANCELADA";
+    public static final String COMPLETADA = "COMPLETADA";
 
     private TransicionesEstado() {
     }
@@ -27,9 +29,9 @@ public final class TransicionesEstado {
     //Estados a los que el administrador puede llevar un reporte; vacío si el estado es final
     public static List<String> siguientesReporte(String estadoActual) {
         if (PENDIENTE.equals(estadoActual)) {
-            return Arrays.asList(EN_PROCESO, RECHAZADO);
+            return Arrays.asList(EN_PROCESO, CANCELADO);
         } else if (EN_PROCESO.equals(estadoActual)) {
-            return Arrays.asList(RESUELTO, RECHAZADO);
+            return Arrays.asList(RESUELTO, CANCELADO);
         }
         return Collections.emptyList();
     }
@@ -37,9 +39,9 @@ public final class TransicionesEstado {
     //Estados a los que el administrador puede llevar una solicitud; vacío si el estado es final
     public static List<String> siguientesSolicitud(String estadoActual) {
         if (PENDIENTE.equals(estadoActual)) {
-            return Arrays.asList(PROGRAMADA, CANCELADA);
-        } else if (PROGRAMADA.equals(estadoActual)) {
-            return Arrays.asList(RECOLECTADA, CANCELADA);
+            return Arrays.asList(EN_PROCESO, CANCELADO);
+        } else if (EN_PROCESO.equals(estadoActual)) {
+            return Arrays.asList(COMPLETADA, CANCELADO);
         }
         return Collections.emptyList();
     }
