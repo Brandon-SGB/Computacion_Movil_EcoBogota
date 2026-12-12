@@ -1,0 +1,45 @@
+buildscript {
+    ext {
+        buildToolsVersion = "37.0.0"
+        minSdkVersion = 24
+        compileSdkVersion = 37
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin")
+    }
+}
+
+// react-native-image-picker fija compileSdkVersion 35 en su build.gradle. Para no descargar otra
+// plataforma del SDK, se compila con la misma versión del proyecto (37) en el momento en que
+// Android Gradle Plugin cierra la configuración (finalizeDsl), sin modificar node_modules.
+//
+// @react-native-ml-kit/image-labeling (reconocimiento de residuos por foto) no declara "namespace",
+// que Android Gradle Plugin 8+ exige; se le asigna el mismo paquete de su código Java.
+subprojects { proyecto ->
+    if (proyecto.name == "react-native-image-picker") {
+        proyecto.plugins.withId("com.android.library") {
+            proyecto.androidComponents.finalizeDsl { configuracion ->
+                configuracion.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+    if (proyecto.name == "react-native-ml-kit_image-labeling") {
+        proyecto.plugins.withId("com.android.library") {
+            proyecto.androidComponents.finalizeDsl { configuracion ->
+                configuracion.namespace = "com.rnmlkit.imagelabeling"
+                configuracion.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"

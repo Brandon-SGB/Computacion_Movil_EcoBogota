@@ -1,0 +1,6 @@
+{
+  "extends": "@react-native/typescript-config",
+  "include": ["**/*.ts", "**/*.tsx"],
+  // integracion/ corre en Node (no en el teléfono) y usa tipos de Node; no es parte de la app.
+  "exclude": ["**/node_modules", "**/Pods", "integracion"]
+}
