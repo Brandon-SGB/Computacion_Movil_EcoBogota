@@ -1,7 +1,6 @@
 package co.edu.uniminuto.Movil_EcoBogota.data.model;
 
-//Solicitud de recolección (HU-11, HU-12); los nombres de los campos siguen el contrato propuesto de la API
-//y se ajustan cuando se confirme el contrato real del backend
+//Solicitud de recolección (HU-11, HU-12) como la usa la app; se llena desde SolicitudRecoleccionResponse (Mapeo)
 public class Solicitud {
 
     private long id;

@@ -31,11 +31,9 @@ public class FormatoUiTest {
     public void colorEstado_segunElGrupo() {
         assertEquals(R.color.estado_pendiente, FormatoUi.colorEstado("PENDIENTE"));
         assertEquals(R.color.estado_en_curso, FormatoUi.colorEstado("EN_PROCESO"));
-        assertEquals(R.color.estado_en_curso, FormatoUi.colorEstado("PROGRAMADA"));
         assertEquals(R.color.estado_terminado, FormatoUi.colorEstado("RESUELTO"));
-        assertEquals(R.color.estado_terminado, FormatoUi.colorEstado("RECOLECTADA"));
-        assertEquals(R.color.estado_rechazado, FormatoUi.colorEstado("RECHAZADO"));
-        assertEquals(R.color.estado_rechazado, FormatoUi.colorEstado("CANCELADA"));
+        assertEquals(R.color.estado_terminado, FormatoUi.colorEstado("COMPLETADA"));
+        assertEquals(R.color.estado_rechazado, FormatoUi.colorEstado("CANCELADO"));
         assertEquals(R.color.estado_otro, FormatoUi.colorEstado("DESCONOCIDO"));
         assertEquals(R.color.estado_otro, FormatoUi.colorEstado(null));
     }
@@ -51,6 +49,12 @@ public class FormatoUiTest {
         assertEquals("03/12/2026 10:15", FormatoUi.formatearFecha("2026-12-03T10:15:30", BOGOTA));
         assertEquals("03/12/2026 10:15", FormatoUi.formatearFecha("2026-12-03T10:15:30.123456", BOGOTA));
         assertEquals("03/12/2026", FormatoUi.formatearFecha("2026-12-03", BOGOTA));
+    }
+
+    //Jackson puede enviar las fechas como milisegundos desde 1970
+    @Test
+    public void fechaEnMilisegundos_seConvierteALaZonaLocal() {
+        assertEquals("03/12/2026 10:15", FormatoUi.formatearFecha("1796310930000", BOGOTA));
     }
 
     @Test

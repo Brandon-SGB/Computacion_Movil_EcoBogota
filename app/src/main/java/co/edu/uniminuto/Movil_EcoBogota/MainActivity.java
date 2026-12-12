@@ -48,6 +48,12 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        //Sin token no se muestra nada: se abre el inicio de sesión con la pila limpia
+        if (!SessionManager.getInstance(this).hayToken()) {
+            abrirLogin();
+            finish();
+            return;
+        }
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -95,7 +101,7 @@ public class MainActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
-    //Método para cerrar la sesión (A6); si había token, el aviso de sesión abre el login
+    //Método para cerrar la sesión (A6): borra token, rol, caché SQLite y fotos; si había token, el aviso abre el login
     private void cerrarSesion() {
         try {
             if (!sessionManager.invalidarSesion()) {
@@ -144,6 +150,7 @@ public class MainActivity extends AppCompatActivity {
         } else if (itemId == R.id.nav_puntos) {
             return new PuntosFragment();
         } else if (itemId == R.id.nav_gestion_reportes && esAdministrador()) {
+            //Doble protección: además de ocultar la pestaña, el backend responde 403 a un ciudadano
             return new GestionReportesFragment();
         } else if (itemId == R.id.nav_gestion_solicitudes && esAdministrador()) {
             return new GestionSolicitudesFragment();

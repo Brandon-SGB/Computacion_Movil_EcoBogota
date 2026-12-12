@@ -41,6 +41,30 @@
             android:minHeight="48dp" />
 
         <TextView
+            android:id="@+id/tvUnidad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:labelFor="@id/spUnidad"
+            android:text="@string/etiqueta_unidad" />
+
+        <Spinner
+            android:id="@+id/spUnidad"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp" />
+
+        <EditText
+            android:id="@+id/etObservaciones"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:autofillHints=""
+            android:hint="@string/hint_observaciones"
+            android:inputType="textMultiLine|textCapSentences"
+            android:minHeight="48dp" />
+
+        <TextView
             android:id="@+id/tvUbicacion"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

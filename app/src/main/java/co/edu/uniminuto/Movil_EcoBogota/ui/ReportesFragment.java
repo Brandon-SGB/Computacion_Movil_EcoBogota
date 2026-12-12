@@ -1,13 +1,14 @@
 package co.edu.uniminuto.Movil_EcoBogota.ui;
 
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.util.Log;
 import android.widget.Button;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -17,8 +18,10 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.model.Reporte;
+import co.edu.uniminuto.Movil_EcoBogota.ui.adapter.ReporteAdapter;
 
-//Pantalla de los reportes del usuario (HU-07)
+//Pantalla de los reportes del usuario (HU-07): listado desde la API o, sin conexión, desde SQLite
 public class ReportesFragment extends Fragment {
 
     //Vistas
@@ -27,6 +30,9 @@ public class ReportesFragment extends Fragment {
     private TextView tvEstadoReportes;
     private Button btnReintentarReportes;
     private Button btnNuevoReporte;
+
+    //Adaptador del listado
+    private ReporteAdapter adapter;
 
     //ViewModel de la pantalla
     private ReportesViewModel viewModel;
@@ -45,21 +51,29 @@ public class ReportesFragment extends Fragment {
         observarViewModel();
         btnReintentarReportes.setOnClickListener(this::reintentar);
         btnNuevoReporte.setOnClickListener(this::abrirNuevoReporte);
-        if (viewModel.getEstado().getValue() == null) {
-            viewModel.cargar();
-        }
+        //Se consulta cada vez que se muestra la pantalla para ver lo creado, editado o eliminado
+        viewModel.cargar();
     }
 
     //Método del botón Nuevo reporte: abre el formulario y permite volver con Atrás
     private void abrirNuevoReporte(View view) {
+        abrir(new NuevoReporteFragment());
+    }
+
+    //Método al tocar una tarjeta: abre el detalle del reporte
+    private void abrirDetalle(Reporte reporte) {
+        abrir(DetalleReporteFragment.nuevo(reporte.getId()));
+    }
+
+    private void abrir(Fragment fragment) {
         try {
             getParentFragmentManager()
                     .beginTransaction()
-                    .replace(R.id.frContenedor, new NuevoReporteFragment())
+                    .replace(R.id.frContenedor, fragment)
                     .addToBackStack(null)
                     .commit();
         } catch (Exception e) {
-            Log.i("navegacion", "error al abrir el nuevo reporte " + e.getMessage());
+            Log.i("navegacion", "error al abrir la pantalla " + e.getMessage());
         }
     }
 
@@ -70,15 +84,25 @@ public class ReportesFragment extends Fragment {
         tvEstadoReportes = view.findViewById(R.id.tvEstadoReportes);
         btnReintentarReportes = view.findViewById(R.id.btnReintentarReportes);
         btnNuevoReporte = view.findViewById(R.id.btnNuevoReporte);
-        //El adaptador se agrega cuando exista el contrato del backend
+        adapter = new ReporteAdapter(this::abrirDetalle);
         rvReportes.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvReportes.setAdapter(adapter);
         viewModel = new ViewModelProvider(this).get(ReportesViewModel.class);
     }
 
-    //Método para observar el estado y el mensaje del ViewModel
+    //Método para observar el estado, los datos y los mensajes del ViewModel
     private void observarViewModel() {
         viewModel.getMensaje().observe(getViewLifecycleOwner(), tvEstadoReportes::setText);
         viewModel.getEstado().observe(getViewLifecycleOwner(), this::mostrarEstado);
+        viewModel.getDatos().observe(getViewLifecycleOwner(), adapter::actualizar);
+        viewModel.getDesdeCache().observe(getViewLifecycleOwner(), this::avisarCache);
+    }
+
+    //Sin conexión se muestran los reportes guardados con un aviso
+    private void avisarCache(Boolean desdeCache) {
+        if (Boolean.TRUE.equals(desdeCache)) {
+            Toast.makeText(requireContext(), R.string.aviso_datos_guardados, Toast.LENGTH_LONG).show();
+        }
     }
 
     //Método del botón Reintentar: vuelve a consultar el listado

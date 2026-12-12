@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tipos de problema mientras el backend no publique GET /concat/tiposproblema (cambio 3 propuesto).
+         Los id deben coincidir con la tabla tipos_problema de MySQL (ver docs/backend/cambios_minimos_backend.md) -->
+    <string-array name="tipos_problema_nombres">
+        <item>Basura en vía pública</item>
+        <item>Escombros</item>
+        <item>Contaminación de agua</item>
+        <item>Quema</item>
+        <item>Árbol caído</item>
+        <item>Otro</item>
+    </string-array>
+    <integer-array name="tipos_problema_ids">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+    </integer-array>
+</resources>

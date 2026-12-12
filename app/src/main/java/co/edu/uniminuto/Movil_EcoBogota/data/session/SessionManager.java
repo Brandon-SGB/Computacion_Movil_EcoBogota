@@ -3,6 +3,7 @@ package co.edu.uniminuto.Movil_EcoBogota.data.session;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.SQLException;
+import android.os.Looper;
 import android.util.Log;
 
 import androidx.lifecycle.LiveData;
@@ -10,6 +11,7 @@ import androidx.lifecycle.MutableLiveData;
 import androidx.security.crypto.EncryptedSharedPreferences;
 import androidx.security.crypto.MasterKey;
 
+import java.io.File;
 import java.io.IOException;
 import java.security.GeneralSecurityException;
 
@@ -23,9 +25,15 @@ public class SessionManager implements SessionStore {
     private static final String CLAVE_TOKEN = "token_jwt";
     private static final String CLAVE_ROL = "rol";
     private static final String CLAVE_NOMBRE = "nombre";
+    private static final String CLAVE_CORREO = "correo";
+    private static final String CLAVE_USUARIO_ID = "usuario_id";
 
     //Rol con acceso a las pantallas de gestión; el rol llega en la respuesta del login
     public static final String ROL_ADMINISTRADOR = "ADMINISTRADOR";
+    public static final String ROL_CIUDADANO = "CIUDADANO";
+
+    //Carpeta de las fotos de evidencia dentro de filesDir
+    public static final String CARPETA_EVIDENCIAS = "evidencias";
 
     //Instancia única
     private static SessionManager instancia;
@@ -36,6 +44,9 @@ public class SessionManager implements SessionStore {
     //Base local cuya caché privada se limpia al invalidar la sesión
     private final ManagerDB managerDB;
 
+    //Fotos de evidencia de los reportes guardadas en el teléfono (ReporteRepository.carpetaEvidencias)
+    private final File carpetaEvidencias;
+
     //Aviso para la interfaz cuando la sesión se invalida (P-04)
     private final MutableLiveData<Boolean> sesionInvalidada = new MutableLiveData<>(false);
 
@@ -43,6 +54,7 @@ public class SessionManager implements SessionStore {
     @SuppressWarnings("deprecation")
     private SessionManager(Context context) {
         managerDB = ManagerDB.getInstance(context);
+        carpetaEvidencias = new File(context.getFilesDir(), CARPETA_EVIDENCIAS);
         try {
             MasterKey masterKey = new MasterKey.Builder(context)
                     .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
@@ -86,6 +98,24 @@ public class SessionManager implements SessionStore {
                 .commit();
     }
 
+    //Guarda la sesión completa: además del rol y el nombre, el correo (ámbito de la caché) y el id si se conoce
+    public synchronized void guardarSesion(String token, String rol, String nombre, String correo, Long usuarioId) {
+        if (token == null || token.isEmpty()) {
+            throw new IllegalArgumentException("El token no puede estar vacío");
+        }
+        SharedPreferences.Editor editor = preferencias.edit()
+                .putString(CLAVE_TOKEN, token)
+                .putString(CLAVE_ROL, rol)
+                .putString(CLAVE_NOMBRE, nombre)
+                .putString(CLAVE_CORREO, correo);
+        if (usuarioId != null && usuarioId > 0) {
+            editor.putLong(CLAVE_USUARIO_ID, usuarioId);
+        } else {
+            editor.remove(CLAVE_USUARIO_ID);
+        }
+        editor.commit();
+    }
+
     @Override
     public synchronized String obtenerToken() {
         return preferencias.getString(CLAVE_TOKEN, null);
@@ -99,6 +129,16 @@ public class SessionManager implements SessionStore {
     //Devuelve el nombre del usuario guardado o null si no hay sesión
     public synchronized String obtenerNombre() {
         return preferencias.getString(CLAVE_NOMBRE, null);
+    }
+
+    //Devuelve el correo de la cuenta o null si no hay sesión
+    public synchronized String obtenerCorreo() {
+        return preferencias.getString(CLAVE_CORREO, null);
+    }
+
+    //Devuelve el id del usuario o -1 si el backend no lo informó
+    public synchronized long obtenerUsuarioId() {
+        return preferencias.getLong(CLAVE_USUARIO_ID, -1);
     }
 
     //Solo hay acceso de administrador con una sesión activa y el rol ADMINISTRADOR
@@ -123,8 +163,13 @@ public class SessionManager implements SessionStore {
     }
 
     //La interfaz confirma que ya atendió el aviso para no repetirlo
+    //En el hilo principal se aplica de inmediato para que la siguiente pantalla no reciba un aviso viejo
     public void limpiarAvisoSesion() {
-        sesionInvalidada.postValue(false);
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            sesionInvalidada.setValue(false);
+        } else {
+            sesionInvalidada.postValue(false);
+        }
     }
 
     //Sincronizado para que varias respuestas 401 simultáneas produzcan una sola invalidación y un solo aviso;
@@ -136,6 +181,8 @@ public class SessionManager implements SessionStore {
                 .remove(CLAVE_TOKEN)
                 .remove(CLAVE_ROL)
                 .remove(CLAVE_NOMBRE)
+                .remove(CLAVE_CORREO)
+                .remove(CLAVE_USUARIO_ID)
                 .commit();
         limpiarCacheLocal();
         if (!habiaToken) {
@@ -152,6 +199,14 @@ public class SessionManager implements SessionStore {
             managerDB.limpiarCachePrivada();
         } catch (SQLException e) {
             Log.i("sesion", "no se pudo limpiar la caché local: " + e.getClass().getSimpleName());
+        }
+        File[] fotos = carpetaEvidencias.listFiles();
+        if (fotos != null) {
+            for (File foto : fotos) {
+                if (!foto.delete()) {
+                    Log.i("sesion", "no se pudo borrar una foto de evidencia");
+                }
+            }
         }
     }
 }

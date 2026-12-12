@@ -35,4 +35,22 @@ public class AmbitoCacheTest {
     public void sinRol_noHayAmbito() {
         AmbitoCache.de(1, " ", AmbitoCache.VISTA_PROPIOS);
     }
+
+    //El ámbito por cuenta usa el correo sin importar mayúsculas ni espacios
+    @Test
+    public void ambitoPorCorreo_normalizado() {
+        assertEquals("ana@correo.co|CIUDADANO|PROPIOS",
+                AmbitoCache.deCuenta(" Ana@Correo.co ", "ciudadano", AmbitoCache.VISTA_PROPIOS));
+    }
+
+    @Test
+    public void correosDistintos_ambitosDistintos() {
+        assertNotEquals(AmbitoCache.deCuenta("a@b.co", "CIUDADANO", AmbitoCache.VISTA_PROPIOS),
+                AmbitoCache.deCuenta("c@d.co", "CIUDADANO", AmbitoCache.VISTA_PROPIOS));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void sinCorreo_noHayAmbito() {
+        AmbitoCache.deCuenta(null, "CIUDADANO", AmbitoCache.VISTA_PROPIOS);
+    }
 }

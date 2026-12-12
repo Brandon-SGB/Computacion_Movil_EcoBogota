@@ -63,7 +63,7 @@ public class NuevaSolicitudViewModelTest {
     public void mensajeEnvio_segunConexion() {
         assertEquals(R.string.solicitud_no_enviada_sin_conexion,
                 FormularioViewModel.obtenerMensajeEnvio(false, R.string.solicitud_no_enviada_sin_conexion));
-        assertEquals(R.string.envio_pendiente_backend,
+        assertEquals(FormularioViewModel.VALIDO,
                 FormularioViewModel.obtenerMensajeEnvio(true, R.string.solicitud_no_enviada_sin_conexion));
     }
 }

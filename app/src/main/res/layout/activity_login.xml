@@ -25,7 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="@string/login_pendiente_backend" />
+            android:text="@string/aviso_login" />
 
         <EditText
             android:id="@+id/etCorreo"
@@ -53,14 +53,6 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/btn_ingresar" />
-
-        <Button
-            android:id="@+id/btnVolverInicio"
-            style="?attr/materialButtonOutlinedStyle"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/btn_volver_inicio" />
 
         <Button
             android:id="@+id/btnIrRegistro"

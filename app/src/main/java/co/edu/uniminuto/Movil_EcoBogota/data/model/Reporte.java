@@ -1,7 +1,6 @@
 package co.edu.uniminuto.Movil_EcoBogota.data.model;
 
-//Reporte ambiental (HU-06, HU-07); los nombres de los campos siguen el contrato propuesto de la API
-//y se ajustan cuando se confirme el contrato real del backend
+//Reporte ambiental (HU-06, HU-07) como lo usa la app; se llena desde ReporteResponse del backend (Mapeo)
 public class Reporte {
 
     private long id;
@@ -15,6 +14,9 @@ public class Reporte {
     private String fechaCreacion;
     private String fechaActualizacion;
     private boolean tieneFoto;
+    private String titulo;
+    private String imagenUrl;
+    private Long usuarioId;
 
     public Reporte() {
     }
@@ -105,5 +107,29 @@ public class Reporte {
 
     public void setTieneFoto(boolean tieneFoto) {
         this.tieneFoto = tieneFoto;
+    }
+
+    public String getTitulo() {
+        return titulo;
+    }
+
+    public void setTitulo(String titulo) {
+        this.titulo = titulo;
+    }
+
+    public String getImagenUrl() {
+        return imagenUrl;
+    }
+
+    public void setImagenUrl(String imagenUrl) {
+        this.imagenUrl = imagenUrl;
+    }
+
+    public Long getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(Long usuarioId) {
+        this.usuarioId = usuarioId;
     }
 }

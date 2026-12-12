@@ -17,15 +17,18 @@ import androidx.lifecycle.ViewModelProvider;
 
 import co.edu.uniminuto.Movil_EcoBogota.MainActivity;
 import co.edu.uniminuto.Movil_EcoBogota.R;
+import co.edu.uniminuto.Movil_EcoBogota.data.session.SessionManager;
 
 //Pantalla de inicio de sesión (HU-02)
 public class LoginActivity extends AppCompatActivity {
+
+    //Extra con el correo recién registrado
+    public static final String EXTRA_CORREO = "correo_registrado";
 
     //Vistas
     private EditText etCorreo;
     private EditText etContrasena;
     private Button btnIngresar;
-    private Button btnVolverInicio;
     private Button btnIrRegistro;
     private ProgressBar pbLogin;
     private TextView tvEstadoLogin;
@@ -45,8 +48,8 @@ public class LoginActivity extends AppCompatActivity {
         });
         initObjects();
         observarViewModel();
+        precargarCorreo(getIntent());
         btnIngresar.setOnClickListener(this::ingresar);
-        btnVolverInicio.setOnClickListener(this::volverAlInicio);
         btnIrRegistro.setOnClickListener(this::irARegistro);
     }
 
@@ -55,12 +58,30 @@ public class LoginActivity extends AppCompatActivity {
         startActivity(new Intent(this, RegistroActivity.class));
     }
 
-    //Provisional hasta la autenticación real con el backend: sin servicio no hay forma de ingresar,
-    //así que se permite volver a la pantalla principal con la pila limpia
-    private void volverAlInicio(View view) {
+    //Ingreso correcto: abre la pantalla principal con la pila limpia
+    private void abrirPrincipal(Boolean ingresado) {
+        if (!Boolean.TRUE.equals(ingresado)) {
+            return;
+        }
+        SessionManager.getInstance(this).limpiarAvisoSesion();
         Intent intent = new Intent(this, MainActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         startActivity(intent);
+    }
+
+    //El registro devuelve el correo creado para precargarlo
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        precargarCorreo(intent);
+    }
+
+    private void precargarCorreo(Intent intent) {
+        String correo = intent == null ? null : intent.getStringExtra(EXTRA_CORREO);
+        if (correo != null) {
+            etCorreo.setText(correo);
+            etContrasena.requestFocus();
+        }
     }
 
     //Método para enlazar los objetos de la vista con la parte lógica
@@ -68,7 +89,6 @@ public class LoginActivity extends AppCompatActivity {
         etCorreo = findViewById(R.id.etCorreo);
         etContrasena = findViewById(R.id.etContrasena);
         btnIngresar = findViewById(R.id.btnIngresar);
-        btnVolverInicio = findViewById(R.id.btnVolverInicio);
         btnIrRegistro = findViewById(R.id.btnIrRegistro);
         pbLogin = findViewById(R.id.pbLogin);
         tvEstadoLogin = findViewById(R.id.tvEstadoLogin);
@@ -81,6 +101,7 @@ public class LoginActivity extends AppCompatActivity {
         viewModel.getEstado().observe(this, this::mostrarEstado);
         viewModel.getErrorCorreo().observe(this, etCorreo::setError);
         viewModel.getErrorContrasena().observe(this, etContrasena::setError);
+        viewModel.getIngresado().observe(this, this::abrirPrincipal);
     }
 
     //Método para mostrar las vistas según el estado
