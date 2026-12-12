@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  El backend local de EcoBogotá responde por HTTP (sin HTTPS) en la red Wi-Fi, por ejemplo
+  http://192.168.80.82:8080. La versión release de React Native bloquea HTTP por defecto
+  (usesCleartextTraffic=false); esta configuración lo permite, igual que en la versión debug,
+  para poder instalar la versión optimizada en el celular de pruebas.
+  En un despliegue real el backend debería usar HTTPS y esta línea se quitaría.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
